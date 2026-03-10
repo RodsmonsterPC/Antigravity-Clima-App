@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MeteoPlus - Consulta el tiempo actual y el pronóstico de las próximas 24 horas para cualquier ciudad del mundo." />
+  <title>MeteoPlus - Pronóstico del Tiempo</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-wrapper">
+
+    <!-- ─── Header ─────────────────────────────────────── -->
+    <header class="header" role="banner">
+      <div class="header__inner">
+        <!-- Logo -->
+        <a href="/" class="header__logo" aria-label="MeteoPlus - Inicio">
+          <div class="header__logo-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">filter_drama</span>
+          </div>
+          <span class="header__logo-text">MeteoPlus</span>
+        </a>
+
+        <!-- Buscador con autocompletado -->
+        <div class="header__search" role="search">
+
+          <!-- Toggle modo oscuro (izquierda del buscador) -->
+          <div class="theme-toggle-wrap">
+            <label class="theme-toggle" for="toggle-dark" aria-label="Alternar modo oscuro">
+              <input type="checkbox" id="toggle-dark" class="theme-toggle__input" role="switch" aria-label="Modo oscuro" />
+              <span class="theme-toggle__track">
+                <span class="theme-toggle__thumb">
+                  <span class="material-symbols-outlined theme-toggle__icon" aria-hidden="true">light_mode</span>
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div class="search-wrapper">
+            <span class="material-symbols-outlined search-wrapper__icon" aria-hidden="true">search</span>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Buscar ciudad (ej. Madrid, Ciudad de México)..."
+              autocomplete="off"
+              aria-label="Buscar ciudad"
+              aria-autocomplete="list"
+              aria-controls="autocomplete-dropdown"
+            />
+            <!-- Dropdown autocompletado -->
+            <div
+              id="autocomplete-dropdown"
+              class="autocomplete-dropdown hidden"
+              role="listbox"
+              aria-label="Sugerencias de ciudades"
+            ></div>
+          </div>
+          <button id="btn-buscar" class="btn-buscar" type="button" aria-label="Buscar ciudad">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <span>Buscar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ─── Main ───────────────────────────────────────── -->
+    <main class="main" id="main-content">
+
+      <!-- Columna izquierda (8 cols en desktop) -->
+      <div class="left-column">
+
+        <!-- Mensaje de error de búsqueda -->
+        <div id="search-error" class="search-error hidden" role="alert" aria-live="polite">
+          <span class="material-symbols-outlined search-error__icon" aria-hidden="true">error</span>
+          <span id="search-error-text"></span>
+        </div>
+
+        <!-- Spinner de carga -->
+        <div id="loading-spinner" class="loading-spinner hidden" role="status" aria-live="polite" aria-label="Cargando datos del clima">
+          <div class="spinner" aria-hidden="true"></div>
+          <span>Obteniendo datos del clima...</span>
+        </div>
+
+        <!-- Estado inicial (sin búsqueda) -->
+        <section id="section-no-search" class="no-search" aria-label="Estado inicial">
+          <span class="material-symbols-outlined no-search__icon" aria-hidden="true" style="font-variation-settings:'FILL' 1">partly_cloudy_day</span>
+          <h2 class="no-search__title">¿Qué tiempo hace en tu ciudad?</h2>
+          <p class="no-search__text">Busca cualquier ciudad del mundo para ver el tiempo actual y el pronóstico de las próximas 24 horas.</p>
+        </section>
+
+        <!-- ─── Clima actual ──────────────────────────── -->
+        <section id="section-current" class="section-current hidden" aria-label="Clima actual">
+          <div class="section-current__gradient" aria-hidden="true"></div>
+          <div class="section-current__inner">
+
+            <!-- Info de la ciudad y estadísticas -->
+            <div class="current-weather__info">
+              <div>
+                <h2 id="current-city-name" class="current-weather__city">—</h2>
+                <p id="current-date" class="current-weather__date"></p>
+              </div>
+
+              <!-- Temperatura y descripción -->
+              <div class="current-weather__temp-row">
+                <span id="current-temp" class="current-weather__temp">—</span>
+                <div class="current-weather__desc-wrap">
+                  <p id="current-desc" class="current-weather__desc">—</p>
+                  <p id="current-feels" class="current-weather__feels"></p>
+                </div>
+              </div>
+
+              <!-- Badges de estadísticas -->
+              <div class="current-weather__stats">
+                <div class="stat-badge">
+                  <span class="material-symbols-outlined stat-badge__icon" aria-hidden="true">water_drop</span>
+                  <span id="current-humidity" class="stat-badge__text">—</span>
+                </div>
+                <div class="stat-badge">
+                  <span class="material-symbols-outlined stat-badge__icon" aria-hidden="true">air</span>
+                  <span id="current-wind" class="stat-badge__text">—</span>
+                </div>
+              </div>
+
+              <!-- Botón guardar ciudad -->
+              <button id="btn-save-city" class="btn-save" type="button" aria-label="Guardar ciudad actual">
+                <span class="material-symbols-outlined btn-save__icon" aria-hidden="true">bookmark_add</span>
+                <span>Guardar ciudad</span>
+              </button>
+            </div>
+
+            <!-- Icono grande del clima -->
+            <div class="current-weather__icon-wrap" aria-hidden="true">
+              <span id="current-weather-icon" class="material-symbols-outlined current-weather__icon"></span>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ─── Pronóstico 24 horas ──────────────────── -->
+        <section id="section-forecast" class="section-forecast hidden" aria-label="Pronóstico próximas 24 horas">
+          <div class="section-forecast__header">
+            <h3 class="section-forecast__title">Pronóstico próximas 24 horas</h3>
+          </div>
+          <div class="forecast-scroll-wrapper">
+            <button id="btn-forecast-prev" class="forecast-scroll-btn" type="button" aria-label="Desplazar pronóstico a la izquierda">
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+            </button>
+            <div id="forecast-list" class="forecast-list" role="list" aria-label="Pronóstico horario"></div>
+            <button id="btn-forecast-next" class="forecast-scroll-btn" type="button" aria-label="Desplazar pronóstico a la derecha">
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </section>
+
+      </div><!-- /left-column -->
+
+      <!-- ─── Sidebar: ciudades guardadas ──────────────── -->
+      <aside class="sidebar" aria-label="Ciudades guardadas">
+        <div class="saved-cities-card">
+          <div class="saved-cities-card__header">
+            <h3 class="saved-cities-card__title">Ciudades guardadas</h3>
+            <span id="saved-cities-count" class="saved-cities-card__count">0 ciudades</span>
+          </div>
+
+          <div id="saved-cities-list" class="saved-cities-list" role="list" aria-label="Lista de ciudades guardadas">
+            <p class="saved-cities__empty">No hay ciudades guardadas. Busca y guarda tu primera ciudad.</p>
+          </div>
+
+          <!-- Botón para abrir el modal de gestión -->
+          <button id="btn-open-modal" class="btn-open-modal" type="button" aria-label="Gestionar ciudades guardadas">
+            <span class="material-symbols-outlined" aria-hidden="true">list</span>
+            <span>Gestionar ciudades</span>
+          </button>
+        </div>
+
+        <!-- ─── Mapa de la ciudad ────────────────────── -->
+        <div class="map-card" id="map-card">
+          <div class="map-card__header">
+            <span class="material-symbols-outlined map-card__icon" aria-hidden="true">map</span>
+            <h3 class="map-card__title">Ubicación</h3>
+            <span id="map-city-label" class="map-card__city-label"></span>
+          </div>
+          <div class="map-card__body">
+            <!-- Estado vacío: antes de buscar una ciudad -->
+            <div id="map-placeholder" class="map-placeholder">
+              <span class="material-symbols-outlined map-placeholder__icon" aria-hidden="true">location_off</span>
+              <p class="map-placeholder__text">Busca una ciudad para ver su ubicación en el mapa</p>
+            </div>
+            <!-- Iframe de Google Maps (se muestra tras buscar) -->
+            <iframe
+              id="map-iframe"
+              class="map-iframe hidden"
+              title="Mapa de la ciudad"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+
+      </aside>
+
+    </main>
+
+    <!-- ─── Footer ─────────────────────────────────────── -->
+    <footer class="footer" role="contentinfo">
+      <p class="footer__copy">© 2024 MeteoPlus. Datos proporcionados por <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" class="footer__link">Open-Meteo</a>.</p>
+      <nav class="footer__links" aria-label="Pie de página">
+        <a href="#" class="footer__link">Privacidad</a>
+        <a href="#" class="footer__link">Términos</a>
+        <a href="#" class="footer__link">Contacto</a>
+      </nav>
+    </footer>
+
+  </div><!-- /app-wrapper -->
+
+  <!-- ─── Modal ciudades guardadas ───────────────────── -->
+  <dialog id="modal-ciudades" class="modal" aria-labelledby="modal-title" aria-modal="true">
+    <div class="modal__header">
+      <div>
+        <h2 id="modal-title" class="modal__title">Mis ciudades</h2>
+        <p id="modal-cities-count" class="modal__count">0 ciudades guardadas</p>
+      </div>
+      <button id="modal-close-btn" class="modal__close" type="button" aria-label="Cerrar modal">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <div class="modal__body">
+      <div id="modal-saved-cities-list" class="modal-cities-list" role="list" aria-label="Lista de ciudades en el modal"></div>
+    </div>
+  </dialog>
+
+  <!-- ─── Toast de notificaciones ────────────────────── -->
+  <div id="toast-message" class="toast" role="status" aria-live="polite">
+    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- ─── Scripts ─────────────────────────────────────── -->
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
